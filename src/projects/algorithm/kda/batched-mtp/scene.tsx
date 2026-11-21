@@ -25,6 +25,7 @@ const C = {
   border: THEME.border,
   diffStroke: THEME.diffStroke,
   diffFill: THEME.diffFill,
+  surfaceDraft: THEME.surfaceTeal,
   target: THEME.target, // 紫：target 的产物
   draft: THEME.draft, // 青：draft 的产物
   neutral: THEME.neutral, // 蓝：embedding / 上下文
@@ -514,7 +515,7 @@ const DraftScene: React.FC = () => {
             width: 330,
             padding: "16px 20px",
             textAlign: "center",
-            background: C.diffFill,
+            background: C.surfaceDraft,
             border: `3px solid ${C.draft}`,
             borderRadius: 16,
             transform: curPulse ? `scale(${1 + 0.04 * curPulse})` : undefined,
@@ -666,10 +667,10 @@ const VerifyScene: React.FC = () => {
           opacity: cntO,
         }}
       >
-        <div style={{ fontSize: 25, fontWeight: 700 }}>
+        <div style={{ fontSize: 25, fontWeight: 700, color: C.fg }}>
           请求 1：<Tex tex="\text{accept\_len}=3" size={25} inline />
         </div>
-        <div style={{ fontSize: 25, fontWeight: 700 }}>
+        <div style={{ fontSize: 25, fontWeight: 700, color: C.fg }}>
           请求 2：<Tex tex="\text{accept\_len}=1" size={25} inline />
         </div>
       </div>

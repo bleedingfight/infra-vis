@@ -59,7 +59,7 @@ export const THEME = {
   dead: "#51576d",
   hot: "#e78284",
   diffStroke: "#ef9f76",
-  diffFill: "#4a3b2f",
+  diffFill: "#3b3340",
   kBlue: "#8caaee",
   vGreen: "#a6d189",
   qPurple: "#ca9ee6",
