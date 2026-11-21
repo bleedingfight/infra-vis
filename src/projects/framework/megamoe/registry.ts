@@ -1,4 +1,4 @@
-import type { AnimationDef } from "../../lib/def";
+import type { AnimationDef } from "../../../lib/def";
 
 import megaMoE from "./mega-moe";
 import k3MoE from "./k3-moe";

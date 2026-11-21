@@ -1,4 +1,4 @@
-import type { AnimationDef } from "../../../lib/def";
+import type { AnimationDef } from "../../../../lib/def";
 import { MegaMoE } from "./scene";
 
 const def: AnimationDef = {

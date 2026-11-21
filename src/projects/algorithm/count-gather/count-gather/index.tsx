@@ -1,4 +1,4 @@
-import type { AnimationDef } from "../../../lib/def";
+import type { AnimationDef } from "../../../../lib/def";
 import { CountGatherVis } from "./scene";
 
 const def: AnimationDef = {

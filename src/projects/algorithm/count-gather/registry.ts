@@ -1,4 +1,4 @@
-import type { AnimationDef } from "../../lib/def";
+import type { AnimationDef } from "../../../lib/def";
 
 import countGather from "./count-gather";
 

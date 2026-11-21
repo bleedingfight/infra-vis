@@ -1,4 +1,4 @@
-import type { AnimationDef } from "../../lib/def";
+import type { AnimationDef } from "../../../lib/def";
 
 import kdaEvolution from "./kda-evolution";
 import batchedMTP from "./batched-mtp";

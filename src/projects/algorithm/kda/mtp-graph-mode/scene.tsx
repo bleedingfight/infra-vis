@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
-import { MermaidReveal } from "../../../lib/MermaidReveal";
+import { MermaidReveal } from "../../../../lib/MermaidReveal";
 
 const C = {
   bg: "#fffcf0",

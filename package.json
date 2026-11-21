@@ -6,7 +6,9 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "compositions": "remotion compositions src/index.ts",
-    "render": "remotion render src/index.ts",
+    "render": "bash scripts/render.sh",
+    "render:all": "bash scripts/render.sh all",
+    "render:list": "bash scripts/render.sh --list",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
