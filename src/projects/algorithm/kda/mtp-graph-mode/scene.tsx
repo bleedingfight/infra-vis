@@ -1,15 +1,19 @@
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { MermaidReveal } from "../../../../lib/MermaidReveal";
+import { THEME } from "../../../../lib/theme";
 
 const C = {
-  bg: "#fffcf0",
-  fg: "#100f0f",
-  muted: "#6f6e69",
-  diffStroke: "#e65100",
-  diffFill: "#fff3e0",
-  draft: "#00695c",
-  dead: "#b0aea5",
+  bg: THEME.bg,
+  fg: THEME.fg,
+  muted: THEME.muted,
+  surface: THEME.surface,
+  border: THEME.border,
+  diffStroke: THEME.diffStroke,
+  diffFill: THEME.diffFill,
+  draft: THEME.draft,
+  dead: THEME.dead,
+  onAccent: THEME.onAccent,
 };
 
 export const FPS = 30;
@@ -20,8 +24,8 @@ const PELE_VARS = {
   "--pele-fg": C.fg,
   "--pele-muted": C.muted,
   "--pele-line": C.fg,
-  "--pele-surface": "#f2f0e5",
-  "--pele-border": "#8a8a8a",
+  "--pele-surface": C.surface,
+  "--pele-border": C.border,
 } as unknown as React.CSSProperties;
 
 // graph 生成 token 的模式（draft_extend v2 固定窗口回放）
@@ -104,7 +108,7 @@ const Chip: React.FC<{
         height: size,
         borderRadius: 10,
         background: color,
-        color: "#fff",
+        color: C.onAccent,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

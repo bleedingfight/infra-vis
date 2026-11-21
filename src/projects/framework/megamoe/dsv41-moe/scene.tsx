@@ -9,21 +9,22 @@ import {
 } from "remotion";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { THEME, hexToRgb } from "../../../../lib/theme";
 
 // ------------------------------------------------------- DeepSeek-V4.1 常量 ----
 // DeepSeek-V4.1-Flash config 实测: 384 routed experts, top-6, 1 shared expert,
 // hidden 5120, moe_intermediate 2304, sqrtsoftplus + noaux_tc, renorm, scaling 1.5, NVFP4 experts.
 
-const BG = "#303446";
-const FG = "#C6D0F5";
-const MUTED = "#838BA7";
-const TOKEN_COLOR = "#8CAAEE";
-const OUT_COLOR = "#EF9F76";
-const GATE_COLOR = "#E5C890";
-const SHARED_COLOR = "#81C8BE";
-const EXPERT_ON = "#A6D189";
-const EXPERT_OFF = "#51576D";
-const W_COLOR = "#CA9EE6";
+const BG = THEME.bg;
+const FG = THEME.fg;
+const MUTED = THEME.muted;
+const TOKEN_COLOR = THEME.token;
+const OUT_COLOR = THEME.out;
+const GATE_COLOR = THEME.gate;
+const SHARED_COLOR = THEME.shared;
+const EXPERT_ON = THEME.expertOn;
+const EXPERT_OFF = THEME.expertOff;
+const W_COLOR = THEME.weight;
 
 const NUM_EXPERTS = 384;
 const TOP_K = 6;
@@ -158,8 +159,8 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 // 颜色插值：未选中 → 选中
 const OFF_RGB = [81, 87, 109];
 const ON_RGB = [166, 209, 137];
-const OFF_BG_RGB = [41, 44, 60];
-const ON_BG_RGB = [63, 74, 74];
+const OFF_BG_RGB = hexToRgb(THEME.mantle);
+const ON_BG_RGB = hexToRgb(THEME.cellOn);
 const mix = (a: number[], b: number[], t: number) =>
   `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
 
@@ -273,7 +274,7 @@ const BigExpertCard: React.FC<{
         >
           <div style={{ fontSize: 15, color: on ? FG : MUTED, width: 76 }}>{s.name}</div>
           <ShapeLabel text={s.shape} fontSize={13} color={on ? color : MUTED} />
-          <div style={{ flex: 1, height: 5, background: "#414559", borderRadius: 3 }}>
+          <div style={{ flex: 1, height: 5, background: THEME.track, borderRadius: 3 }}>
             <div
               style={{
                 width: `${clamp01((progress - s.at + 0.15) / 0.3) * 100}%`,
@@ -407,7 +408,7 @@ export const DSV41MoE: React.FC = () => {
               width: 230,
               height: 128,
               borderRadius: 12,
-              background: "#292C3C",
+              background: THEME.mantle,
               border: `2px solid ${GATE_COLOR}`,
               display: "flex",
               flexDirection: "column",
@@ -448,7 +449,7 @@ export const DSV41MoE: React.FC = () => {
                   opacity: dim ? 0.3 : 1,
                 }}
               >
-                <div style={{ width: 200, height: 14, background: "#414559", borderRadius: 7, overflow: "hidden" }}>
+                <div style={{ width: 200, height: 14, background: THEME.track, borderRadius: 7, overflow: "hidden" }}>
                   <div
                     style={{
                       width: scoreGrow * v * 200,
@@ -488,7 +489,7 @@ export const DSV41MoE: React.FC = () => {
                   width: 200,
                   height: 72,
                   borderRadius: 12,
-                  background: "#292C3C",
+                  background: THEME.mantle,
                   border: `2px solid ${EXPERT_ON}`,
                   boxShadow: `0 0 18px ${EXPERT_ON}44`,
                   display: "flex",
@@ -550,7 +551,7 @@ export const DSV41MoE: React.FC = () => {
                 width: 300,
                 height: 46,
                 borderRadius: 10,
-                background: "#3A4A3F",
+                background: THEME.surfaceGreen,
                 border: `2px solid ${EXPERT_ON}`,
                 display: "flex",
                 alignItems: "center",
@@ -651,7 +652,7 @@ export const DSV41MoE: React.FC = () => {
               y={EC_Y}
               title={`Expert ${e}`}
               color={EXPERT_ON}
-              bg="#3A4A3F"
+              bg={THEME.surfaceGreen}
               badge={fC >= 0 ? `w = ${W_VALUES[i]}` : undefined}
               appear={fK >= 0 ? spring({ frame: fK - i * 10, fps, config: { damping: 20 } }) : 1}
               progress={fK >= 0 ? computeProgress : 0}
@@ -697,7 +698,7 @@ export const DSV41MoE: React.FC = () => {
               y={640}
               title={`共享专家 ${i}`}
               color={SHARED_COLOR}
-              bg="#2F4247"
+              bg={THEME.surfaceTeal}
               badge="全 token"
               appear={spring({ frame: fSh - 10 - i * 8, fps, config: { damping: 20 } })}
               progress={clamp01(fSh / 55)}

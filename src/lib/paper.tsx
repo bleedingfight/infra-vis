@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { PAPER as C } from "./theme";
+import { THEME as C } from "./theme";
 
 export { ease, clamp01 } from "./motion";
 

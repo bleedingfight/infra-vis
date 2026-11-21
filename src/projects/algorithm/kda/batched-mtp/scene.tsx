@@ -9,26 +9,28 @@ import {
 } from "remotion";
 import "katex/dist/katex.min.css";
 import katex from "katex";
+import { THEME } from "../../../../lib/theme";
 
 // ---------------------------------------------------------------------------
 // 调色板：颜色 = 产物溯源
 //   紫  = TARGET 的产物（hidden、bonus token、verify 预测）
 //   青  = DRAFT 的产物（草稿 token、draft 的 hidden）
-//   灰蓝 = 中性（embedding 查表、上下文）
+//   蓝  = 中性（embedding 查表、上下文）
 // ---------------------------------------------------------------------------
 const C = {
-  bg: "#fffcf0",
-  fg: "#100f0f",
-  muted: "#6f6e69",
-  surface: "#f2f0e5",
-  border: "#cecdc3",
-  diffStroke: "#e65100",
-  diffFill: "#fff3e0",
-  target: "#6a1b9a", // 紫：target 的产物
-  draft: "#00695c", // 青：draft 的产物
-  neutral: "#546e7a", // 灰蓝：embedding / 上下文
-  dead: "#b0aea5",
-  hot: "#d84315",
+  bg: THEME.bg,
+  fg: THEME.fg,
+  muted: THEME.muted,
+  surface: THEME.surface,
+  border: THEME.border,
+  diffStroke: THEME.diffStroke,
+  diffFill: THEME.diffFill,
+  target: THEME.target, // 紫：target 的产物
+  draft: THEME.draft, // 青：draft 的产物
+  neutral: THEME.neutral, // 蓝：embedding / 上下文
+  dead: THEME.dead,
+  hot: THEME.hot,
+  onAccent: THEME.onAccent,
 };
 
 export const FPS = 30;
@@ -176,7 +178,7 @@ const Chip: React.FC<{
         borderRadius: 10,
         background: dashed ? C.surface : (color ?? C.neutral),
         border: dashed ? `2px dashed ${C.border}` : "none",
-        color: dashed ? C.muted : "#fff",
+        color: dashed ? C.muted : C.onAccent,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -257,7 +259,7 @@ const SystemScene: React.FC = () => {
         style={{
           marginTop: 12,
           fontSize: 18,
-          color: "#fff",
+          color: C.onAccent,
           background: color,
           borderRadius: 8,
           padding: "5px 12px",

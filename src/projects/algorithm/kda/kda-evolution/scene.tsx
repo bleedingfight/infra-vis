@@ -9,23 +9,24 @@ import {
 } from "remotion";
 import "katex/dist/katex.min.css";
 import katex from "katex";
+import { THEME } from "../../../../lib/theme";
 
 // ---------------------------------------------------------------------------
-// 调色板（与笔记 pele 主题同族）
+// 调色板：统一从 lib/theme 取
 // ---------------------------------------------------------------------------
 const C = {
-  bg: "#fffcf0",
-  fg: "#100f0f",
-  muted: "#6f6e69",
-  surface: "#f2f0e5",
-  border: "#cecdc3",
-  diffStroke: "#e65100",
-  diffFill: "#fff3e0",
-  kBlue: "#1565c0",
-  vGreen: "#2e7d32",
-  qPurple: "#6a1b9a",
-  decay: "#1976d2",
-  hot: "#d84315",
+  bg: THEME.bg,
+  fg: THEME.fg,
+  muted: THEME.muted,
+  surface: THEME.surface,
+  border: THEME.border,
+  diffStroke: THEME.diffStroke,
+  diffFill: THEME.diffFill,
+  kBlue: THEME.kBlue,
+  vGreen: THEME.vGreen,
+  qPurple: THEME.qPurple,
+  decay: THEME.decay,
+  hot: THEME.hot,
 };
 
 export const FPS = 30;

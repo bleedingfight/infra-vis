@@ -9,21 +9,23 @@ import {
 } from "remotion";
 import "katex/dist/katex.min.css";
 import katex from "katex";
+import { THEME } from "../../../../lib/theme";
 
-// 颜色 = 产物溯源：紫 = target 产物，青 = draft 产物，灰蓝 = 中性
+// 颜色 = 产物溯源：紫 = target 产物，青 = draft 产物，蓝 = 中性
 const C = {
-  bg: "#fffcf0",
-  fg: "#100f0f",
-  muted: "#6f6e69",
-  surface: "#f2f0e5",
-  border: "#cecdc3",
-  diffStroke: "#e65100",
-  diffFill: "#fff3e0",
-  target: "#6a1b9a",
-  draft: "#00695c",
-  neutral: "#546e7a",
-  dead: "#b0aea5",
-  hot: "#d84315",
+  bg: THEME.bg,
+  fg: THEME.fg,
+  muted: THEME.muted,
+  surface: THEME.surface,
+  border: THEME.border,
+  diffStroke: THEME.diffStroke,
+  diffFill: THEME.diffFill,
+  target: THEME.target,
+  draft: THEME.draft,
+  neutral: THEME.neutral,
+  dead: THEME.dead,
+  hot: THEME.hot,
+  onAccent: THEME.onAccent,
 };
 
 export const FPS = 30;
@@ -148,7 +150,7 @@ const Chip: React.FC<{
         borderRadius: 10,
         background: dashed ? C.surface : (color ?? C.neutral),
         border: dashed ? `2px dashed ${C.border}` : ring ? `3px solid ${ring}` : "none",
-        color: dashed ? C.muted : "#fff",
+        color: dashed ? C.muted : C.onAccent,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -263,7 +265,7 @@ const SystemScene: React.FC = () => {
         style={{
           marginTop: 12,
           fontSize: 18,
-          color: "#fff",
+          color: C.onAccent,
           background: color,
           borderRadius: 8,
           padding: "5px 12px",

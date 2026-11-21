@@ -6,13 +6,14 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { THEME, alpha } from "../../../../lib/theme";
 
 // ---------------------------------------------------------------- 数据（与讲解一致的 T=4, topk=2, E=3 例子）
 
 const EXPERTS = [
-  { id: "e0", color: "#4f8ef7" },
-  { id: "e1", color: "#f7a54f" },
-  { id: "e2", color: "#59c96a" },
+  { id: "e0", color: THEME.blue },
+  { id: "e1", color: THEME.peach },
+  { id: "e2", color: THEME.green },
 ];
 const EXPERT_COLOR: Record<string, string> = Object.fromEntries(
   EXPERTS.map((e) => [e.id, e.color]),
@@ -80,15 +81,15 @@ const Panel: React.FC<{
     style={{
       position: "absolute",
       left: x, top: y, width: w, height: h,
-      background: "rgba(26,29,39,0.92)",
-      border: `1px solid ${accent ?? "#2a2f3d"}`,
+      background: THEME.surface,
+      border: `1px solid ${accent ?? THEME.border}`,
       borderRadius: 14,
       opacity,
       padding: 14,
-      boxShadow: "0 6px 24px rgba(0,0,0,0.35)",
+      boxShadow: `0 6px 24px ${THEME.shadow}`,
     }}
   >
-    <div style={{ fontSize: 17, color: accent ?? "#8b93a7", fontWeight: 700, marginBottom: 6 }}>
+    <div style={{ fontSize: 17, color: accent ?? THEME.muted, fontWeight: 700, marginBottom: 6 }}>
       {title}
     </div>
     {children}
@@ -178,7 +179,7 @@ export const CountGatherVis: React.FC = () => {
     display: "inline-block",
     padding: "2px 8px",
     borderRadius: 6,
-    background: color + "26",
+    background: alpha(color, 0.15),
     border: `1px solid ${color}`,
     color,
     fontSize: 13,
@@ -187,13 +188,13 @@ export const CountGatherVis: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill style={{ background: "#0f1117", fontFamily: "Noto Sans CJK SC, sans-serif" }}>
+    <AbsoluteFill style={{ background: THEME.bg, fontFamily: "Noto Sans CJK SC, sans-serif" }}>
       {/* 标题 */}
       <div style={{ position: "absolute", top: 16, left: 0, right: 0, textAlign: "center", opacity: titleOpacity }}>
-        <div style={{ fontSize: 26, fontWeight: 800, color: "#e8eaf0" }}>
+        <div style={{ fontSize: 26, fontWeight: 800, color: THEME.fg }}>
           op[1] count_gather：路由统计 + 前缀和 + 激活量化 + 按专家聚类重排
         </div>
-        <div style={{ fontSize: 14, color: "#8b93a7", marginTop: 2 }}>
+        <div style={{ fontSize: 14, color: THEME.muted, marginTop: 2 }}>
           一个 kernel 干四件事 —— 让后面四个 kernel 不再需要关心路由
         </div>
       </div>
@@ -207,12 +208,12 @@ export const CountGatherVis: React.FC = () => {
           return (
             <div key={label} style={{
               padding: "8px 18px", borderRadius: 10, fontSize: 16, fontWeight: 700,
-              background: isOp1 ? "#2b3a55" : "rgba(26,29,39,0.9)",
-              border: `1.5px solid ${isOp1 ? "#5b9dff" : isDown ? "#ffd166" : "#2a2f3d"}`,
-              color: isOp1 ? "#cfe2ff" : isDown ? "#ffd166" : "#5b6478",
+              background: isOp1 ? THEME.surface : THEME.mantle,
+              border: `1.5px solid ${isOp1 ? THEME.blue : isDown ? THEME.yellow : THEME.border}`,
+              color: isOp1 ? THEME.fg : isDown ? THEME.yellow : THEME.muted,
               opacity: o,
               transform: `translateY(${(1 - o) * 10}px)`,
-              boxShadow: isOp1 ? "0 0 18px rgba(91,157,255,0.35)" : "none",
+              boxShadow: isOp1 ? `0 0 18px ${alpha(THEME.blue, 0.35)}` : "none",
             }}>
               {label}
             </div>
@@ -226,11 +227,11 @@ export const CountGatherVis: React.FC = () => {
         {TOKENS.map((t, i) => (
           <div key={t.id} style={{
             position: "absolute", left: 14 + i * 116, top: 44, width: 104, height: 118,
-            background: "#12151d", border: "1px solid #2a2f3d", borderRadius: 10,
+            background: THEME.mantle, border: `1px solid ${THEME.border}`, borderRadius: 10,
             textAlign: "center", paddingTop: 8,
             opacity: tokenAt(i), transform: `translateY(${(1 - tokenAt(i)) * 16}px) scale(${0.9 + 0.1 * tokenAt(i)})`,
           }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: "#e8eaf0" }}>{t.id}</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: THEME.fg }}>{t.id}</div>
             <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 4, alignItems: "center" }}>
               {t.route.map((e, slot) => (
                 <div key={slot} style={chipStyle(EXPERT_COLOR[e], chipAt(i * 2 + slot))}>
@@ -244,7 +245,7 @@ export const CountGatherVis: React.FC = () => {
 
       {/* 统计面板：直方图 + offsets */}
       <Panel x={580} y={185} w={650} h={235} title="① 路由统计 counts[E]　② 前缀和 expert_offsets[E]"
-        opacity={p(frame, T.count - 10, T.count + 10)} accent="#5b9dff">
+        opacity={p(frame, T.count - 10, T.count + 10)} accent={THEME.blue}>
         {EXPERTS.map((e, ei) => {
           const bh = barH(COUNTS[ei]) * barAt(ei);
           return (
@@ -266,7 +267,7 @@ export const CountGatherVis: React.FC = () => {
               {/* expert 名（基线下方，作为轴标签） */}
               <div style={{
                 position: "absolute", left: 40 + ei * 200, width: barW, textAlign: "center",
-                top: histBaseY + 4, fontSize: 15, color: "#8b93a7", fontWeight: 700,
+                top: histBaseY + 4, fontSize: 15, color: THEME.muted, fontWeight: 700,
               }}>
                 {e.id}
               </div>
@@ -276,7 +277,7 @@ export const CountGatherVis: React.FC = () => {
                 textAlign: "center", opacity: offsetAt(ei),
                 transform: `scale(${0.7 + 0.3 * offsetAt(ei)})`,
               }}>
-                <div style={{ background: "#1f2735", border: "1px solid #5b9dff", borderRadius: 8, padding: "3px 0", fontSize: 14, color: "#cfe2ff" }}>
+                <div style={{ background: THEME.mantle, border: `1px solid ${THEME.blue}`, borderRadius: 8, padding: "3px 0", fontSize: 14, color: THEME.fg }}>
                   off = {COUNTS.slice(0, ei).reduce((a, b) => a + b, 0)}
                 </div>
               </div>
@@ -286,8 +287,8 @@ export const CountGatherVis: React.FC = () => {
         {/* 128 对齐注释（直方图右侧竖排多行，避开 e2 柱） */}
         <div style={{
           position: "absolute", left: 528, top: 108, width: 112, fontSize: 12,
-          lineHeight: "18px", textAlign: "center", color: "#ffd166",
-          opacity: alignNoteOp, border: "1px dashed #ffd16666", borderRadius: 8, padding: "6px 4px",
+          lineHeight: "18px", textAlign: "center", color: THEME.yellow,
+          opacity: alignNoteOp, border: `1px dashed ${alpha(THEME.yellow, 0.4)}`, borderRadius: 8, padding: "6px 4px",
         }}>
           每专家按<br />128 行向上对齐<br />（GEMM M 维规整）
         </div>
@@ -295,15 +296,15 @@ export const CountGatherVis: React.FC = () => {
 
       {/* 量化徽标（绿框上方，避免与面板标题重叠） */}
       <div style={{
-        position: "absolute", left: 236, top: 424, fontSize: 13, color: "#ffd166",
-        opacity: pooledOp, border: "1px solid #ffd16655", borderRadius: 8, padding: "3px 10px",
-        background: "rgba(26,29,39,0.9)",
+        position: "absolute", left: 236, top: 424, fontSize: 13, color: THEME.yellow,
+        opacity: pooledOp, border: `1px solid ${alpha(THEME.yellow, 0.33)}`, borderRadius: 8, padding: "3px 10px",
+        background: THEME.mantle,
       }}>
         bf16 → FP4/FP8 + 块 scale（搬运时顺手量化）
       </div>
       {/* pooled 缓冲面板 */}
       <Panel x={50} y={455} w={490} h={215} title="pooled 激活缓冲（按专家分段 · 已量化）"
-        opacity={pooledOp} accent="#59c96a">
+        opacity={pooledOp} accent={THEME.green}>
         {EXPERTS.map((e, ei) => (
           <div key={e.id}>
             <div style={{
@@ -333,11 +334,11 @@ export const CountGatherVis: React.FC = () => {
         return (
           <div key={idx} style={{
             position: "absolute", left: x, top: y, width: 96, height: 26,
-            background: done ? color + "30" : color + "55",
+            background: done ? alpha(color, 0.19) : alpha(color, 0.33),
             border: `1.5px solid ${color}`, borderRadius: 6,
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 14, fontWeight: 800, color: "#e8eaf0",
-            boxShadow: done ? "none" : `0 0 14px ${color}88`,
+            fontSize: 14, fontWeight: 800, color: THEME.fg,
+            boxShadow: done ? "none" : `0 0 14px ${alpha(color, 0.53)}`,
           }}>
             {pair.token}·q
           </div>
@@ -346,16 +347,16 @@ export const CountGatherVis: React.FC = () => {
 
       {/* 元数据面板（reduce 场景淡出） */}
       <Panel x={580} y={455} w={650} h={215} title="产出：路由元数据（全 device 端，零 host 同步）"
-        opacity={metaOp * metaOut} accent="#ffd166">
+        opacity={metaOp * metaOut} accent={THEME.yellow}>
         {/* topk_pos 地址簿 */}
         <div style={{ position: "absolute", left: 16, top: 44, width: 280, opacity: metaOp }}>
-          <div style={{ fontSize: 14, color: "#8b93a7", marginBottom: 6 }}>topk_pos[T,topk] —— reduce 的地址簿</div>
+          <div style={{ fontSize: 14, color: THEME.muted, marginBottom: 6 }}>topk_pos[T,topk] —— reduce 的地址簿</div>
           {TOKENS.map((t, i) => (
             <div key={t.id} style={{
               display: "flex", alignItems: "center", gap: 10, marginBottom: 5,
               opacity: metaRow(i), transform: `translateX(${(1 - metaRow(i)) * 14}px)`,
             }}>
-              <div style={{ width: 34, fontSize: 16, fontWeight: 800, color: "#e8eaf0" }}>{t.id}</div>
+              <div style={{ width: 34, fontSize: 16, fontWeight: 800, color: THEME.fg }}>{t.id}</div>
               {TOPK_POS[t.id].map((r, slot) => (
                 <div key={slot} style={chipStyle(EXPERT_COLOR[t.route[slot]], 1)}>
                   slot{slot} → 行{r}
@@ -366,20 +367,20 @@ export const CountGatherVis: React.FC = () => {
         </div>
         {/* problem_sizes 任务单 */}
         <div style={{ position: "absolute", left: 330, top: 44, width: 300, opacity: metaOp }}>
-          <div style={{ fontSize: 14, color: "#8b93a7", marginBottom: 6 }}>problem_sizes[E,3] —— GEMM 任务单</div>
+          <div style={{ fontSize: 14, color: THEME.muted, marginBottom: 6 }}>problem_sizes[E,3] —— GEMM 任务单</div>
           {EXPERTS.map((e, ei) => (
             <div key={e.id} style={{
               display: "flex", alignItems: "center", gap: 8, marginBottom: 6,
               opacity: psAt(ei), transform: `translateX(${(1 - psAt(ei)) * 14}px)`,
             }}>
               <div style={{ width: 30, fontSize: 15, fontWeight: 800, color: e.color }}>{e.id}</div>
-              <div style={{ background: "#1f2735", border: "1px solid #2a2f3d", borderRadius: 8, padding: "3px 10px", fontSize: 13, color: "#cfe2ff" }}>
+              <div style={{ background: THEME.mantle, border: `1px solid ${THEME.border}`, borderRadius: 8, padding: "3px 10px", fontSize: 13, color: THEME.fg }}>
                 {"{ m_pad, N, K }"}
               </div>
-              <div style={{ fontSize: 12, color: "#5b6478" }}>M 维 128 对齐</div>
+              <div style={{ fontSize: 12, color: THEME.muted }}>M 维 128 对齐</div>
             </div>
           ))}
-          <div style={{ fontSize: 12, color: "#5b6478", marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: THEME.muted, marginTop: 4 }}>
             counts[E] · expert_offsets[E] · sf_offsets[E] · gathered_token_ids[MT]
           </div>
         </div>
@@ -400,11 +401,11 @@ export const CountGatherVis: React.FC = () => {
         return (
           <div key={"bk" + idx} style={{
             position: "absolute", left: x, top: y, width: 96, height: 26,
-            background: done ? color + "30" : color + "55",
+            background: done ? alpha(color, 0.19) : alpha(color, 0.33),
             border: `1.5px solid ${color}`, borderRadius: 6,
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 13, fontWeight: 800, color: "#e8eaf0",
-            boxShadow: done ? "none" : `0 0 14px ${color}88`,
+            fontSize: 13, fontWeight: 800, color: THEME.fg,
+            boxShadow: done ? "none" : `0 0 14px ${alpha(color, 0.53)}`,
           }}>
             {pair.token}·行{pos}
           </div>
@@ -413,26 +414,26 @@ export const CountGatherVis: React.FC = () => {
 
       {/* ⑤ reduce 输出面板 */}
       <Panel x={580} y={455} w={650} h={215} title="⑤ reduce：按 topk_pos 找回 × topk_weights 求和 → 输出 [T,H]"
-        opacity={downOp} accent="#ff9f43">
+        opacity={downOp} accent={THEME.peach}>
         {TOKENS.map((t, ti) => {
           const done = tokenDone(ti);
           return (
             <div key={t.id} style={{
               position: "absolute", left: 16, top: 44 + ti * 40, width: 618, height: 32,
-              background: done ? "rgba(89,201,106,0.10)" : "#12151d",
-              border: `1px solid ${done ? "#59c96a66" : "#2a2f3d"}`, borderRadius: 8,
+              background: done ? alpha(THEME.green, 0.1) : THEME.mantle,
+              border: `1px solid ${done ? alpha(THEME.green, 0.4) : THEME.border}`, borderRadius: 8,
               display: "flex", alignItems: "center", gap: 10, padding: "0 10px",
               opacity: outRowAt(ti), transform: `translateX(${(1 - outRowAt(ti)) * 14}px)`,
             }}>
-              <div style={{ width: 30, fontSize: 16, fontWeight: 800, color: "#e8eaf0" }}>{t.id}</div>
+              <div style={{ width: 30, fontSize: 16, fontWeight: 800, color: THEME.fg }}>{t.id}</div>
               {t.route.map((e, slot) => (
                 <div key={slot} style={chipStyle(EXPERT_COLOR[e], 1)}>
                   行{TOPK_POS[t.id][slot]}
                 </div>
               ))}
-              <div style={{ fontSize: 14, color: "#8b93a7" }}>→</div>
+              <div style={{ fontSize: 14, color: THEME.muted }}>→</div>
               <div style={{
-                fontSize: 13, color: done ? "#c9f2d4" : "#5b6478", fontWeight: 700,
+                fontSize: 13, color: done ? THEME.green : THEME.muted, fontWeight: 700,
                 opacity: done ? 1 : 0.4,
               }}>
                 {done ? "= w₀·out(行" + TOPK_POS[t.id][0] + ") + w₁·out(行" + TOPK_POS[t.id][1] + ") ✓" : "= w₀·out + w₁·out"}
@@ -445,21 +446,21 @@ export const CountGatherVis: React.FC = () => {
       {/* 下游衔接 */}
       <div style={{
         position: "absolute", top: 682, left: 0, right: 0, textAlign: "center",
-        fontSize: 17, color: "#ffd166", opacity: summaryOp, fontWeight: 700,
+        fontSize: 17, color: THEME.yellow, opacity: summaryOp, fontWeight: 700,
       }}>
         ↓ reduce 完成：输出 [T,H] 与输入同布局 —— 本层 MoE 结束，下一层继续，全程无需 host 参与路由
       </div>
 
       {/* 输入→统计 的箭头提示 */}
       <div style={{
-        position: "absolute", left: 545, top: 270, fontSize: 26, color: "#5b9dff",
+        position: "absolute", left: 545, top: 270, fontSize: 26, color: THEME.blue,
         opacity: p(frame, T.count - 5, T.count + 15),
       }}>
         →
       </div>
       {/* 统计→pooled 的箭头提示 */}
       <div style={{
-        position: "absolute", left: 80, top: 424, fontSize: 20, color: "#59c96a",
+        position: "absolute", left: 80, top: 424, fontSize: 20, color: THEME.green,
         opacity: p(frame, T.permute - 5, T.permute + 15),
       }}>
         ↓ 量化 + 重排

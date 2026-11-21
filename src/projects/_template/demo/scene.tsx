@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
-import { CATPPUCCIN } from "../../../lib/theme";
+import { THEME } from "../../../lib/theme";
 import { popIn, springIn } from "../../../lib/motion";
 import { Latex, ShapeLabel, Title } from "../../../lib/components";
 
@@ -17,7 +17,7 @@ export const Template: React.FC = () => {
     springIn({ frame, fps, delay: 20 + i * 8, damping: 20 });
 
   return (
-    <AbsoluteFill style={{ background: CATPPUCCIN.bg, fontFamily: "sans-serif" }}>
+    <AbsoluteFill style={{ background: THEME.bg, fontFamily: "sans-serif" }}>
       <Title text="模板动画" sub="加一个目录 / 一个文件，就多一个动画" />
       <div
         style={{
@@ -39,20 +39,20 @@ export const Template: React.FC = () => {
               style={{
                 padding: "18px 26px",
                 borderRadius: 14,
-                background: "#292C3C",
-                border: `2px solid ${CATPPUCCIN.token}`,
-                color: CATPPUCCIN.fg,
+                background: THEME.mantle,
+                border: `2px solid ${THEME.token}`,
+                color: THEME.fg,
                 transform: `scale(${0.85 + 0.15 * s})`,
                 opacity: pop,
               }}
             >
-              <ShapeLabel text={c} color={CATPPUCCIN.fg} fontSize={22} />
+              <ShapeLabel text={c} color={THEME.fg} fontSize={22} />
             </div>
           );
         })}
       </div>
       <div style={{ position: "absolute", bottom: 120, width: "100%", textAlign: "center" }}>
-        <Latex tex={"y = \\sum_{i} w_i\\, E_i(x)"} color={CATPPUCCIN.out} fontSize={40} />
+        <Latex tex={"y = \\sum_{i} w_i\\, E_i(x)"} color={THEME.out} fontSize={40} />
       </div>
     </AbsoluteFill>
   );

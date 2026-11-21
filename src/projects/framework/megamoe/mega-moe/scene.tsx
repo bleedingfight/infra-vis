@@ -9,6 +9,7 @@ import {
 } from "remotion";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { THEME } from "../../../../lib/theme";
 
 const Latex: React.FC<{ tex: string; color?: string; fontSize?: number }> = ({
   tex,
@@ -55,14 +56,15 @@ const TOKEN_ROW = 1; // 高亮的 token：第 1 行（x[1]）
 const ACTIVE_EXPERTS = [0, 1, 3];
 const WEIGHTS = [0.5, 0.3, 0.2];
 
-const EXPERT_COLORS = ["#A6D189", "#E5C890", "#CA9EE6", "#E78284"];
-const EXPERT_DIM = "#51576D";
+const EXPERT_COLORS = THEME.expertColors;
+const EXPERT_DIM = THEME.expertOff;
 
-const BG = "#303446";
-const FG = "#C6D0F5";
-const MUTED = "#838BA7";
-const TOKEN_COLOR = "#8CAAEE";
-const OUT_COLOR = "#EF9F76";
+const BG = THEME.bg;
+const FG = THEME.fg;
+const MUTED = THEME.muted;
+const TOKEN_COLOR = THEME.token;
+const OUT_COLOR = THEME.out;
+const GATE_COLOR = THEME.gate;
 
 // ---------------------------------------------------------------- scenes ----
 
@@ -201,8 +203,8 @@ const Matrix: React.FC<{
                       width: CELL,
                       height: CELL,
                       borderRadius: 5,
-                      background: visible ? color : "#292C3C",
-                      border: `1px solid ${visible ? color : "#414559"}`,
+                      background: visible ? color : THEME.mantle,
+                      border: `1px solid ${visible ? color : THEME.track}`,
                     }}
                   />
                 ))}
@@ -247,7 +249,7 @@ const ExpertCard: React.FC<{
         width: EXPERT_W,
         height: EXPERT_H,
         borderRadius: 14,
-        background: "#292C3C",
+        background: THEME.mantle,
         border: `2px solid ${color}`,
         boxShadow: active ? `0 0 24px ${color}55` : "none",
         padding: "14px 18px",
@@ -282,7 +284,7 @@ const ExpertCard: React.FC<{
             return (
               <div key={s.name} style={{ marginTop: 5 }}>
                 <div style={{ fontSize: 17, color: MUTED, marginBottom: 2 }}>{s.name}</div>
-                <div style={{ height: 8, background: "#414559", borderRadius: 4 }}>
+                <div style={{ height: 8, background: THEME.track, borderRadius: 4 }}>
                   <div
                     style={{
                       width: `${local * 100}%`,
@@ -364,7 +366,7 @@ const FlyingRow: React.FC<{
             color: FG,
             textAlign: "center",
             marginTop: 4,
-            textShadow: "0 0 6px #000",
+            textShadow: THEME.textShadow,
             whiteSpace: "nowrap",
           }}
         >
@@ -570,21 +572,21 @@ const RouterScene: React.FC = () => {
           width: 150,
           height: 90,
           borderRadius: 12,
-          background: "#292C3C",
-          border: "2px solid #E5C890",
+          background: THEME.mantle,
+          border: `2px solid ${GATE_COLOR}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           flexDirection: "column",
         }}
       >
-        <div style={{ fontSize: 26, fontWeight: 700, color: "#E5C890" }}>gate</div>
+        <div style={{ fontSize: 26, fontWeight: 700, color: GATE_COLOR }}>gate</div>
         <div style={{ fontSize: 18, color: MUTED }}>router</div>
       </div>
 
       {/* 连接线：token → gate → 各打分条 */}
       <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} viewBox="0 0 1920 1080">
-        <line x1={TOKEN_X + HIDDEN * (CELL + GAP) + 6} y1={TOKEN_Y + CELL / 2} x2={GATE_X - 6} y2={GATE_Y + 45} stroke="#E5C890" strokeWidth={3} opacity={0.7} />
+        <line x1={TOKEN_X + HIDDEN * (CELL + GAP) + 6} y1={TOKEN_Y + CELL / 2} x2={GATE_X - 6} y2={GATE_Y + 45} stroke={GATE_COLOR} strokeWidth={3} opacity={0.7} />
         {GATE_SCORES.map((_, e) => (
           <line
             key={e}
@@ -625,7 +627,7 @@ const RouterScene: React.FC = () => {
               style={{
                 width: BAR_W,
                 height: 22,
-                background: "#414559",
+                background: THEME.track,
                 borderRadius: 11,
                 overflow: "hidden",
               }}

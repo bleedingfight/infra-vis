@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, Sequence, useCurrentFrame } from "remotion";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { CATPPUCCIN } from "./theme";
+import { THEME } from "./theme";
 
 /** KaTeX 公式渲染 */
 export const Latex: React.FC<{
@@ -10,7 +10,7 @@ export const Latex: React.FC<{
   color?: string;
   fontSize?: number;
   colorIsTextColor?: boolean;
-}> = ({ tex, color = CATPPUCCIN.fg, fontSize = 30, colorIsTextColor = false }) => {
+}> = ({ tex, color = THEME.fg, fontSize = 30, colorIsTextColor = false }) => {
   const html = React.useMemo(
     () =>
       katex.renderToString(tex, {
@@ -26,7 +26,7 @@ export const Latex: React.FC<{
 /** 等宽形状标注，如 [T, 7168] */
 export const ShapeLabel: React.FC<{ text: string; color?: string; fontSize?: number }> = ({
   text,
-  color = CATPPUCCIN.muted,
+  color = THEME.muted,
   fontSize = 20,
 }) => <div style={{ fontFamily: "Menlo, monospace", fontSize, color }}>{text}</div>;
 
@@ -37,7 +37,7 @@ export const Title: React.FC<{
   top?: number;
   color?: string;
   subColor?: string;
-}> = ({ text, sub, top = 60, color = CATPPUCCIN.fg, subColor = CATPPUCCIN.muted }) => (
+}> = ({ text, sub, top = 60, color = THEME.fg, subColor = THEME.muted }) => (
   <div style={{ position: "absolute", top, left: 0, right: 0, textAlign: "center" }}>
     <div style={{ fontSize: 52, fontWeight: 700, color }}>{text}</div>
     {sub ? <div style={{ fontSize: 26, color: subColor, marginTop: 8 }}>{sub}</div> : null}
@@ -63,8 +63,8 @@ export const Caption: React.FC<{
   bottom = 60,
   textSize = 32,
   subSize = 24,
-  color = CATPPUCCIN.fg,
-  subColor = CATPPUCCIN.muted,
+  color = THEME.fg,
+  subColor = THEME.muted,
 }) => {
   const frame = useCurrentFrame();
   const opacity = interpolate(
