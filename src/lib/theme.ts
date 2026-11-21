@@ -21,6 +21,12 @@ export const THEME = {
   subtle: "#a5adce",
   onAccent: "#232634",
 
+  // 字体：正文/CJK 与等宽
+  fontFamily:
+    '"Noto Sans", "Source Han Sans CN", "思源黑体 CN", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif',
+  fontFamilyMono:
+    '"JetBrains Mono", "Fira Code", Menlo, "SFMono-Regular", Consolas, "Liberation Mono", monospace',
+
   // 基础强调色
   blue: "#8caaee",
   sapphire: "#85c1dc",

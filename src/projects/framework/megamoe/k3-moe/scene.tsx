@@ -91,7 +91,7 @@ const ShapeLabel: React.FC<{ text: string; color?: string; fontSize?: number }> 
   text,
   color = MUTED,
   fontSize = 20,
-}) => <div style={{ fontFamily: "Menlo, monospace", fontSize, color }}>{text}</div>;
+}) => <div style={{ fontFamily: THEME.fontFamilyMono, fontSize, color }}>{text}</div>;
 
 // token 向量：4 块 + … + 3 块（只表意）
 const VecRow: React.FC<{ color: string; scale?: number; opacity?: number }> = ({
@@ -349,13 +349,13 @@ export const K3MoE: React.FC = () => {
   const outOpacity = fC >= 0 ? 1 : 0;
 
   return (
-    <AbsoluteFill style={{ background: BG, fontFamily: "SF Pro, Helvetica, Arial, sans-serif" }}>
+    <AbsoluteFill style={{ background: BG, fontFamily: THEME.fontFamily }}>
       {/* 标题 */}
       <div style={{ position: "absolute", top: 40, width: "100%", textAlign: "center" }}>
         <div style={{ fontSize: 46, fontWeight: 700, color: FG }}>
           Kimi-K3 MoE：896 专家 → 选 16 → 计算 → 汇总
         </div>
-        <div style={{ fontSize: 22, color: MUTED, marginTop: 6, fontFamily: "Menlo, monospace" }}>
+        <div style={{ fontSize: 22, color: MUTED, marginTop: 6, fontFamily: THEME.fontFamilyMono }}>
           hidden=7168 · moe_intermediate=3072 · noaux_tc(sigmoid+bias) · renorm · +2 shared
         </div>
       </div>
@@ -829,7 +829,7 @@ export const K3MoE: React.FC = () => {
       {fE > 0 ? (
         <div style={{ opacity: clamp01(fE / 20), position: "absolute", left: 680, top: 300, width: 820 }}>
           <div style={{ fontSize: 28, color: FG, fontWeight: 700, marginBottom: 16 }}>K3 MoE 流水线</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, fontFamily: "Menlo, monospace", fontSize: 20, color: MUTED }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, fontFamily: THEME.fontFamilyMono, fontSize: 20, color: MUTED }}>
             <div>
               <span style={{ color: GATE_COLOR }}>① gate</span>: [T,7168] → [T,896] 分数（sigmoid + e_score_correction_bias）
             </div>

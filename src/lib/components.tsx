@@ -28,7 +28,7 @@ export const ShapeLabel: React.FC<{ text: string; color?: string; fontSize?: num
   text,
   color = THEME.muted,
   fontSize = 20,
-}) => <div style={{ fontFamily: "Menlo, monospace", fontSize, color }}>{text}</div>;
+}) => <div style={{ fontFamily: THEME.fontFamilyMono, fontSize, color }}>{text}</div>;
 
 /** 绝对定位的标题 */
 export const Title: React.FC<{

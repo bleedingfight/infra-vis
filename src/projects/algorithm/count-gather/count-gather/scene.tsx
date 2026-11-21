@@ -188,7 +188,7 @@ export const CountGatherVis: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill style={{ background: THEME.bg, fontFamily: "Noto Sans CJK SC, sans-serif" }}>
+    <AbsoluteFill style={{ background: THEME.bg, fontFamily: THEME.fontFamily }}>
       {/* 标题 */}
       <div style={{ position: "absolute", top: 16, left: 0, right: 0, textAlign: "center", opacity: titleOpacity }}>
         <div style={{ fontSize: 26, fontWeight: 800, color: THEME.fg }}>

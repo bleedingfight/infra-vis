@@ -712,7 +712,7 @@ export const MegaMoE: React.FC = () => {
   const activePairs = ACTIVE_EXPERTS.map((e) => ({ e, color: EXPERT_COLORS[e] }));
 
   return (
-    <AbsoluteFill style={{ background: BG, fontFamily: "SF Pro, Helvetica, Arial, sans-serif" }}>
+    <AbsoluteFill style={{ background: BG, fontFamily: THEME.fontFamily }}>
       <Title
         text="MegaMoE：两个融合算子"
         sub="① mega_moe_pre_dispatch（dispatch + 量化 + topk 索引）→ ② fp8_fp4_mega_moe（GEMM1 + swiglu + GEMM2 + combine）"

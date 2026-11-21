@@ -17,7 +17,7 @@ export const Template: React.FC = () => {
     springIn({ frame, fps, delay: 20 + i * 8, damping: 20 });
 
   return (
-    <AbsoluteFill style={{ background: THEME.bg, fontFamily: "sans-serif" }}>
+    <AbsoluteFill style={{ background: THEME.bg, fontFamily: THEME.fontFamily }}>
       <Title text="模板动画" sub="加一个目录 / 一个文件，就多一个动画" />
       <div
         style={{
