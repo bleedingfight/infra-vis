@@ -34,7 +34,7 @@ const C = {
 };
 
 export const FPS = 30;
-const SCENE = [200, 250, 330, 300, 340, 330, 290, 350, 300, 260, 220];
+const SCENE = [200, 250, 340, 330, 300, 340, 330, 290, 350, 300, 260, 220];
 export const TOTAL_FRAMES = SCENE.reduce((a, b) => a + b, 0);
 
 const clamp01 = (f: number, a: number, b: number) =>
@@ -280,7 +280,7 @@ const S1State: React.FC = () => {
         <Tex tex="d_k = 128\ (\text{key channels})" size={20} color={C.k} />
       </div>
       <div style={{ position: "absolute", left: gx, top: gy - 40, fontSize: 20, color: C.muted }}>
-        一个 head 的状态 S
+        一个 head 的状态 <IM tex="S" size={20} color={C.muted} />
       </div>
 
       {/* 右侧：规模 + 内存条 */}
@@ -324,7 +324,7 @@ const S2Decay: React.FC = () => {
   const Y0 = 720;
   const Wp = 1200;
   const Hp = 380;
-  // 6 条代表通道，衰减速率不同（越大衰减越快）
+  // 5 条代表通道，衰减速率不同（λ 越大衰减越快）
   const chans = [
     { l: 0.09, color: C.keep, k: "慢衰减 → 长记忆" },
     { l: 0.16, color: C.decay, k: "" },
@@ -366,8 +366,12 @@ const S2Decay: React.FC = () => {
       <div style={{ position: "absolute", left: X0 + Wp / 2 - 80, top: Y0 + 18, fontSize: 20, color: C.muted }}>
         token 距离 <IM tex="t" size={20} color={C.muted} />
       </div>
-      <div style={{ position: "absolute", left: X0 - 150, top: Y0 - Hp - 30, fontSize: 20, color: C.muted }}>
-        状态权重
+      <div style={{ position: "absolute", left: X0 - 225, top: Y0 - Hp - 74, width: 215, textAlign: "right" }}>
+        <div style={{ fontSize: 19, color: C.muted }}>状态权重</div>
+        <div style={{ marginTop: 2 }}>
+          <Tex tex="y(t)=e^{g_s\,t}" size={18} color={C.muted} />
+        </div>
+        <div style={{ fontSize: 14, color: C.muted }}>归一化：<IM tex="y(0)=1" size={14} color={C.muted} /></div>
       </div>
       <div style={{ position: "absolute", left: X0 + 60, top: Y0 - Hp - 6, fontSize: 19, color: C.keep, fontWeight: 700 }}>
         慢衰减 → 长记忆（保留）
@@ -376,15 +380,39 @@ const S2Decay: React.FC = () => {
         快衰减 → 短记忆（可丢）
       </div>
 
-      <div style={{ position: "absolute", left: 1180, top: 200, width: 620 }}>
-        <Tex tex="g_s(u) < 0,\quad \text{decay rate}" size={24} />
-        <div style={{ marginTop: 16 }}>
-          <Tex tex="S_t = S_{t-1}\cdot e^{g_s} + \text{update}" size={24} color={C.decay} />
+      <div style={{ position: "absolute", left: 1180, top: 156, width: 700 }}>
+        {/* a_s 从哪来：输入投影 */}
+        <Tex
+          tex={`\\textcolor{${C.decay}}{a_s}=\\textcolor{${C.hot}}{g_b}\\big(\\textcolor{${C.hot}}{g_a}(\\textcolor{${C.decay}}{x_t})\\big)`}
+          size={19}
+        />
+        <div style={{ marginTop: 3, fontSize: 14, color: C.muted }}>
+          输入投影（低秩，rank = <IM tex="d_k" size={14} color={C.muted} />）→ 每个{" "}
+          <IM tex="(h,k)" size={14} color={C.muted} /> 一个标量
         </div>
-        <div style={{ marginTop: 26, fontSize: 20, color: C.muted, lineHeight: 1.7 }}>
-          快衰减通道在长上下文里贡献趋近 0，
-          <br />
-          却仍占着与慢通道同样的显存 —— 这是可压缩空间。
+        {/* 衰减率 */}
+        <div style={{ marginTop: 9 }}>
+          <Tex
+            tex={`\\textcolor{${C.decay}}{g_s}=-\\exp(\\textcolor{${C.hot}}{A_{\\log}})\\cdot\\mathrm{softplus}(\\textcolor{${C.decay}}{a_s}+\\textcolor{${C.hot}}{d})\\ <\\ 0`}
+            size={19}
+          />
+        </div>
+        {/* 图例：两个不同的量，逗号分隔 */}
+        <div style={{ marginTop: 10, fontSize: 16 }}>
+          <span style={{ color: C.hot, fontWeight: 800 }}>■ 权重参数（训练得到）</span>
+          <span style={{ color: C.muted }}>：</span>
+          <IM tex="A_{\log},\ d=\mathrm{dt\_bias},\ g_a,\ g_b" size={16} color={C.hot} />
+        </div>
+        <div style={{ marginTop: 4, fontSize: 16 }}>
+          <span style={{ color: C.decay, fontWeight: 800 }}>■ 计算值（前向得到）</span>
+          <span style={{ color: C.muted }}>：</span>
+          <IM tex="a_s,\ g_s,\ e^{g_s},\ \beta_t,\ q_t,\ k_t,\ v_t,\ S_t" size={16} color={C.decay} />
+        </div>
+        <div style={{ marginTop: 12 }}>
+          <Tex tex="S_t = S_{t-1}\,\mathrm{diag}(e^{g_s}) + \beta_t\,(v_t - S_{t-1}^{\top}k_t)\,k_t^{\top}" size={18} color={C.decay} />
+        </div>
+        <div style={{ marginTop: 8, fontSize: 17, color: C.muted, lineHeight: 1.65 }}>
+          快衰减通道在长上下文里贡献趋近 0，却仍占同样的显存 —— 可压缩空间
         </div>
       </div>
 
@@ -392,7 +420,251 @@ const S2Decay: React.FC = () => {
         start={170}
         lines={[
           "关键：不要一刀切地压同一维度，而是按每个通道「记忆能留多久」来取舍",
-          "记忆长度 = 衰减率决定的 retention horizon",
+          <>
+            记忆长度 = retention horizon <IM tex="H_s=\ln\varepsilon / g_s" size={22} />（落到 <IM tex="\varepsilon=10^{-3}" size={22} /> 的步数）
+          </>,
+        ]}
+      />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Scene 2b：遗忘门与 Delta 规则 —— update 到底写什么
+// ---------------------------------------------------------------------------
+const S2bUpdate: React.FC = () => {
+  const f = useCurrentFrame();
+  const steps: { n: string; t: React.ReactNode; tex: string; note: React.ReactNode }[] = [
+    {
+      n: "①",
+      t: (
+        <>
+          输入投影 → <IM tex="q_t,k_t,v_t" size={20} />
+        </>
+      ),
+      tex: `\\textcolor{${C.decay}}{q_t,k_t,v_t}=\\mathrm{Conv1d}\\big(\\textcolor{${C.hot}}{W_{qkv}}\\,\\textcolor{${C.decay}}{x_t}\\big)`,
+      note: (
+        <>
+          <IM tex="x_t" size={15} color={C.decay} /> 当前 token 的 hidden state；
+          <IM tex="k_t,q_t" size={15} color={C.decay} /> 再 L2 归一化
+        </>
+      ),
+    },
+    {
+      n: "②",
+      t: "遗忘门先衰减",
+      tex: `\\textcolor{${C.decay}}{H}\\leftarrow\\textcolor{${C.decay}}{H}\\odot\\textcolor{${C.decay}}{e^{g_s}}`,
+      note: (
+        <>
+          <IM
+            tex={`\\textcolor{${C.decay}}{g_s}=-\\exp(\\textcolor{${C.hot}}{A_{\\log}})\\cdot\\mathrm{softplus}(\\textcolor{${C.decay}}{a_s}+\\textcolor{${C.hot}}{d})`}
+            size={15}
+          />
+          ：权重 + 输入门控（⑤′）
+        </>
+      ),
+    },
+    {
+      n: "③",
+      t: "读出残差",
+      tex: `\\textcolor{${C.decay}}{\\tilde v_t}=\\textcolor{${C.decay}}{v_t}-\\textcolor{${C.decay}}{S_{t-1}}^{\\top}\\textcolor{${C.decay}}{k_t}`,
+      note: (
+        <>
+          <IM tex="S_{t-1}" size={15} color={C.decay} /> 上一 token 的循环状态（每层每 head 一份，初始为 0）
+        </>
+      ),
+    },
+    {
+      n: "④",
+      t: (
+        <>
+          <IM tex="\beta_t" size={20} /> 门控写入 + 输出
+        </>
+      ),
+      tex: `\\textcolor{${C.decay}}{H}\\leftarrow\\textcolor{${C.decay}}{H}+\\textcolor{${C.decay}}{k_t}\\otimes(\\textcolor{${C.decay}}{\\beta_t}\\,\\textcolor{${C.decay}}{\\tilde v_t})`,
+      note: (
+        <>
+          <IM
+            tex={`\\textcolor{${C.decay}}{b_t}=\\textcolor{${C.hot}}{W_b}\\,\\textcolor{${C.decay}}{x_t}\\ \\Rightarrow\\ \\textcolor{${C.decay}}{\\beta_t}=\\sigma(\\textcolor{${C.decay}}{b_t})`}
+            size={15}
+          />
+          ；输出{" "}
+          <IM tex={`\\textcolor{${C.decay}}{o_t}=\\textcolor{${C.decay}}{S_t}^{\\top}\\textcolor{${C.decay}}{q_t}`} size={15} />
+        </>
+      ),
+    },
+  ];
+  const rows = [
+    { k: "k3", g: -0.0258, e: 0.9745, fg: "2.55%", H: "267.7", keep: true },
+    { k: "k7", g: -0.8416, e: 0.4309, fg: "56.9%", H: "8.2", keep: false },
+    { k: "k10", g: -0.0178, e: 0.9824, fg: "1.76%", H: "387.2", keep: true },
+  ];
+  return (
+    <AbsoluteFill style={{ background: C.bg }}>
+      <SceneTitle
+        text={
+          <>
+            ②′ 遗忘门与 Delta 规则：update 到底写什么
+          </>
+        }
+        sub={
+          <>
+            <IM tex="e^{g_s}" size={22} /> 是每 token 的保留比例；写入的不是 <IM tex="v_t" size={22} />，而是残差 <IM tex="v_t-S_{t-1}^{\top}k_t" size={22} />
+          </>
+        }
+      />
+
+      <div style={{ position: "absolute", top: 144, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <Tex
+          tex={`\\textcolor{${C.decay}}{g_s}=-\\exp(\\textcolor{${C.hot}}{A_{\\log}})\\cdot\\mathrm{softplus}(\\textcolor{${C.decay}}{a_s}+\\textcolor{${C.hot}}{d})\\ <\\ 0\\quad\\Rightarrow\\quad \\textcolor{${C.decay}}{e^{g_s}}\\in(0,1)`}
+          size={23}
+        />
+        <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "4px 10px", maxWidth: 1700, fontSize: 16 }}>
+          <span style={{ color: C.hot, fontWeight: 800 }}>■ 权重参数（训练得到）</span>
+          <IM tex="A_{\log},\ d=\mathrm{dt\_bias},\ W_{qkv},\ W_b,\ g_a,\ g_b" size={16} color={C.hot} />
+          <span style={{ color: C.decay, fontWeight: 800, marginLeft: 12 }}>■ 计算值（前向得到）</span>
+          <IM tex="a_s,\ g_s,\ e^{g_s},\ \beta_t,\ q_t,\ k_t,\ v_t,\ S_t" size={16} color={C.decay} />
+        </div>
+      </div>
+
+      {/* 四步流水线 */}
+      {steps.map((s, i) => {
+        const o = ease(f, 26 + i * 22, 26 + i * 22 + 20);
+        return (
+          <React.Fragment key={i}>
+            <div
+              style={{
+                position: "absolute",
+                left: 100 + i * 430,
+                top: 258,
+                width: 390,
+                height: 232,
+                borderRadius: 14,
+                background: C.mantle,
+                border: `3px solid ${i === 1 ? C.decay : i === 2 ? C.hot : C.k}`,
+                opacity: o,
+                boxSizing: "border-box",
+                padding: "16px 20px",
+              }}
+            >
+              <div style={{ fontSize: 20, fontWeight: 800, color: i === 1 ? C.decay : i === 2 ? C.hot : C.k }}>
+                {s.n} {s.t}
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <Tex tex={s.tex} size={19} color={C.fg} />
+              </div>
+              <div style={{ marginTop: 10, fontSize: 15, color: C.muted, lineHeight: 1.55 }}>{s.note}</div>
+            </div>
+            {i < steps.length - 1 ? (
+              <div style={{ position: "absolute", left: 100 + i * 430 + 396, top: 258 + 100, fontSize: 26, color: C.muted, opacity: o }}>→</div>
+            ) : null}
+          </React.Fragment>
+        );
+      })}
+
+      {/* 左下：三个通道的遗忘门表 */}
+      <div style={{ position: "absolute", left: 100, top: 530, width: 880, opacity: ease(f, 150, 172) }}>
+        <div style={{ fontSize: 20, fontWeight: 700, color: C.fg, marginBottom: 12 }}>
+          三个通道的遗忘门（示例 token，同 ⑤ 的算例）
+        </div>
+        <div style={{ display: "flex", fontSize: 16, color: C.muted, padding: "0 14px 8px", borderBottom: `2px solid ${C.border}` }}>
+          <div style={{ width: 80 }}>通道</div>
+          <div style={{ width: 150 }}>
+            <IM tex="g_s" size={16} color={C.muted} />
+          </div>
+          <div style={{ width: 230 }}>
+            <IM tex="e^{g_s}" size={16} color={C.muted} /> 保留
+          </div>
+          <div style={{ width: 200 }}>每 token 遗忘</div>
+          <div style={{ width: 160 }}>
+            <IM tex="H_s" size={16} color={C.muted} />
+          </div>
+        </div>
+        {rows.map((r, i) => {
+          const o = ease(f, 170 + i * 16, 170 + i * 16 + 18);
+          const col = r.keep ? C.keep : C.omit;
+          return (
+            <div
+              key={r.k}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                height: 62,
+                padding: "0 14px",
+                borderBottom: `1px solid ${C.border}`,
+                opacity: o,
+              }}
+            >
+              <div style={{ width: 80, fontSize: 19, fontWeight: 800, color: col, fontFamily: C.mono }}>{r.k}</div>
+              <div style={{ width: 150 }}>
+                <Tex tex={r.g.toFixed(4)} size={17} color={C.fg} />
+              </div>
+              <div style={{ width: 230, display: "flex", alignItems: "center", gap: 10 }}>
+                <Tex tex={r.e.toFixed(4)} size={17} color={col} />
+                <div style={{ width: 120, height: 8, background: C.mantle, borderRadius: 4, overflow: "hidden" }}>
+                  <div style={{ width: `${r.e * 100}%`, height: "100%", background: col, borderRadius: 4 }} />
+                </div>
+              </div>
+              <div style={{ width: 200 }}>
+                <Tex tex={r.fg} size={17} color={C.muted} />
+              </div>
+              <div style={{ width: 160 }}>
+                <Tex tex={r.H} size={17} color={C.decay} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 右下：为什么是残差 */}
+      <div
+        style={{
+          position: "absolute",
+          left: 1040,
+          top: 530,
+          width: 780,
+          height: 380,
+          borderRadius: 14,
+          background: C.mantle,
+          border: `2px solid ${C.hot}`,
+          boxSizing: "border-box",
+          padding: "18px 26px",
+          opacity: ease(f, 130, 152),
+        }}
+      >
+        <div style={{ fontSize: 21, fontWeight: 800, color: C.hot }}>
+          为什么 update 不是直接加 <IM tex="v_t" size={21} color={C.hot} />
+        </div>
+        <div style={{ marginTop: 12 }}>
+          <Tex tex="\text{普通累加： } S_t = S_{t-1} + v_t\,k_t^{\top}\ \ \text{(重复写，容量浪费)}" size={17} color={C.muted} />
+        </div>
+        <div style={{ marginTop: 8 }}>
+          <Tex tex="\text{Delta： } S_t = S_{t-1} + (v_t - S_{t-1}^{\top}k_t)\,k_t^{\top}" size={17} color={C.fg} />
+        </div>
+        <div style={{ marginTop: 12, fontSize: 16, color: C.muted, lineHeight: 1.8 }}>
+          <div>
+            • 只写「还没存过的」：同样的信息不重复堆叠，容量利用率更高
+          </div>
+          <div>
+            • <IM tex="\beta_t=\sigma(b_t)\in(0,1)" size={16} color={C.muted} /> 控制写入强度
+          </div>
+          <div>
+            • 秩 1 写入 → 各 <IM tex="k" size={16} color={C.muted} /> 通道解耦 → DASC 裁{" "}
+            <IM tex="k" size={16} color={C.muted} /> 列在数学上是干净的
+          </div>
+        </div>
+      </div>
+
+      <Caption
+        start={250}
+        lines={[
+          <>
+            <IM tex="e^{g_s}" size={22} /> 是每 token 的保留比例：k7 每步只剩 43%，长上下文里贡献趋近 0
+          </>,
+          <>
+            update = 衰减 → 读出 → 残差 → <IM tex="\beta_t" size={22} /> 门控写入；写的是「没存过的」，不是{" "}
+            <IM tex="v_t" size={22} /> 本身
+          </>,
         ]}
       />
     </AbsoluteFill>
@@ -811,7 +1083,14 @@ const S3cExample: React.FC = () => {
       {/* 底部：mask → 压缩后的 head */}
       <div style={{ position: "absolute", left: mx, top: 690, width: 1800 }}>
         <div style={{ fontSize: 18, color: C.fg, marginBottom: 10 }}>
-          <b>① 得到 mask（per k）</b>，<b>② 只保留 mask=1 的 k 列</b>（每列带满 v 向量）：
+          <b>
+            ① 得到 mask（per <IM tex="k" size={18} />）
+          </b>
+          ，
+          <b>
+            ② 只保留 <IM tex="\text{mask}=1" size={18} /> 的 <IM tex="k" size={18} /> 列
+          </b>
+          （每列带满 <IM tex="v" size={18} /> 向量）：
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 30 }}>
           {/* mask 条 */}
@@ -885,7 +1164,7 @@ const S3dParams: React.FC = () => {
   const Panel: React.FC<{
     x: number;
     title: React.ReactNode;
-    tag: string;
+    tag: React.ReactNode;
     color: string;
     delay: number;
     badge: { text: string; color: string };
@@ -947,12 +1226,17 @@ const S3dParams: React.FC = () => {
         }
       />
 
-      <div style={{ position: "absolute", top: 146, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", top: 142, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
         <Tex
-          tex="g_s(t,h,k)=-\exp(A_{\log}[h])\cdot\mathrm{softplus}\big(a[t,h,k]+d[h,k]\big)"
-          size={25}
-          color={C.fg}
+          tex={`\\textcolor{${C.decay}}{g_s(t,h,k)}=-\\exp(\\textcolor{${C.hot}}{A_{\\log}[h]})\\cdot\\mathrm{softplus}\\big(\\textcolor{${C.decay}}{a[t,h,k]}+\\textcolor{${C.hot}}{d[h,k]}\\big)`}
+          size={24}
         />
+        <div style={{ marginTop: 8, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, fontSize: 15 }}>
+          <span style={{ color: C.hot, fontWeight: 800 }}>■ 权重参数</span>
+          <IM tex="A_{\log},\ d=\mathrm{dt\_bias},\ g_a,\ g_b" size={15} color={C.hot} />
+          <span style={{ color: C.decay, fontWeight: 800, marginLeft: 12 }}>■ 计算值（前向得到）</span>
+          <IM tex="a,\ g_s" size={15} color={C.decay} />
+        </div>
       </div>
 
       {/* A_log：每 head 一个标量 */}
@@ -970,7 +1254,9 @@ const S3dParams: React.FC = () => {
         <div style={{ position: "absolute", left: 84, top: 106, width: 360 }}>
           <Tex tex="[1,\,1,\,H,\,1]\ \text{fp32}" size={18} color={C.k} />
           <div style={{ marginTop: 12, fontSize: 16, color: C.fg, lineHeight: 1.6 }}>每层 96 个值（TP8 每 rank 12 个）</div>
-          <div style={{ marginTop: 6, fontSize: 16, color: C.muted, lineHeight: 1.6 }}>同一 head 内所有 k 共享</div>
+          <div style={{ marginTop: 6, fontSize: 16, color: C.muted, lineHeight: 1.6 }}>
+            同一 head 内所有 <IM tex="k" size={16} color={C.muted} /> 共享
+          </div>
         </div>
         <div style={{ position: "absolute", left: 40, top: 322, fontSize: 17, color: C.fg }}>
           → head 级指数缩放 <IM tex="e^{A_{\log}[h]}" size={17} color={C.hot} />
@@ -981,7 +1267,11 @@ const S3dParams: React.FC = () => {
       <Panel
         x={710}
         title={<Tex tex="d=\mathrm{dt\_bias}" size={26} color={C.v} />}
-        tag="nn.Parameter · 每 (h,k) 1 个"
+        tag={
+          <>
+            nn.Parameter · 每 <IM tex="(h,k)" size={15} /> 1 个
+          </>
+        }
         color={C.v}
         delay={50}
         badge={{ text: "训练权重", color: C.hot }}
@@ -1004,8 +1294,12 @@ const S3dParams: React.FC = () => {
         )}
         <div style={{ position: "absolute", left: 256, top: 106, width: 218 }}>
           <Tex tex="[H\times d_k]" size={18} color={C.v} />
-          <div style={{ marginTop: 12, fontSize: 16, color: C.fg, lineHeight: 1.6 }}>= 96 × 128 = 12288</div>
-          <div style={{ marginTop: 4, fontSize: 16, color: C.fg, lineHeight: 1.6 }}>TP8 → 每 rank 12 × 128</div>
+          <div style={{ marginTop: 12, fontSize: 16, color: C.fg, lineHeight: 1.6 }}>
+            <Tex tex="=96\times128=12288" size={17} color={C.fg} />
+          </div>
+          <div style={{ marginTop: 4, fontSize: 16, color: C.fg, lineHeight: 1.6 }}>
+            <Tex tex="\text{TP8}\ \Rightarrow\ \text{每 rank }12\times128" size={16} color={C.fg} />
+          </div>
           <div style={{ marginTop: 4, fontSize: 16, color: C.muted, lineHeight: 1.6 }}>head 内每个 k 各不相同</div>
         </div>
         <div style={{ position: "absolute", left: 40, top: 322, fontSize: 17, color: C.fg }}>
@@ -1017,7 +1311,11 @@ const S3dParams: React.FC = () => {
       <Panel
         x={1270}
         title={<Tex tex="a_s" size={28} color={C.decay} />}
-        tag="不是参数 · 每 token 一张 [H,d_k]"
+        tag={
+          <>
+            不是参数 · 每 token 一张 <IM tex="[H,d_k]" size={15} />
+          </>
+        }
         color={C.decay}
         delay={74}
         badge={{ text: "激活值", color: C.decay }}
@@ -1043,12 +1341,15 @@ const S3dParams: React.FC = () => {
         <div style={{ position: "absolute", left: 236, top: 106, width: 238 }}>
           <Tex tex="[\text{tokens},\,H,\,d_k]" size={16} color={C.decay} />
           <div style={{ marginTop: 10 }}>
-            <Tex tex="a=g_b\big(g_a(x)\big)" size={17} color={C.decay} />
+            <Tex
+              tex={`\\textcolor{${C.decay}}{a}=\\textcolor{${C.hot}}{g_b}\\big(\\textcolor{${C.hot}}{g_a}(\\textcolor{${C.decay}}{x})\\big)`}
+              size={17}
+            />
           </div>
           <div style={{ marginTop: 8, fontSize: 16, color: C.muted, lineHeight: 1.6 }}>
-            投影矩阵 <IM tex="g_a/g_b" size={16} color={C.muted} /> 是权重，
+            投影矩阵 <IM tex="g_a/g_b" size={16} color={C.hot} /> 是权重，
             <br />
-            输出 <IM tex="a" size={16} color={C.muted} /> 是激活值
+            输出 <IM tex="a" size={16} color={C.decay} /> 是激活值
           </div>
         </div>
         <div style={{ position: "absolute", left: 40, top: 322, fontSize: 17, color: C.fg }}>
@@ -1072,9 +1373,14 @@ const S3dParams: React.FC = () => {
           opacity: ease(f, 120, 145),
         }}
       >
-        <div style={{ fontSize: 21, fontWeight: 800, color: C.decay }}>H_s 是 per-token 的</div>
+        <div style={{ fontSize: 21, fontWeight: 800, color: C.decay }}>
+          <IM tex="H_s" size={21} color={C.decay} /> 是 per-token 的
+        </div>
         <div style={{ marginTop: 10 }}>
-          <Tex tex="H_s(u)=\dfrac{\ln\varepsilon}{g_s(u)},\quad \varepsilon=10^{-3}" size={24} color={C.fg} />
+          <Tex
+            tex={`\\textcolor{${C.decay}}{H_s(u)}=\\dfrac{\\ln\\varepsilon}{\\textcolor{${C.decay}}{g_s(u)}},\\quad \\varepsilon=10^{-3}`}
+            size={24}
+          />
         </div>
         <div style={{ marginTop: 12, fontSize: 17, color: C.muted, lineHeight: 1.7 }}>
           mask 用真实 decode 数据离线 profiling 一次 → 存成 JSON（<span style={{ fontFamily: C.mono }}>SGLANG_DASC_MASK</span>）；
@@ -1098,9 +1404,14 @@ const S3dParams: React.FC = () => {
           opacity: ease(f, 148, 173),
         }}
       >
-        <div style={{ fontSize: 21, fontWeight: 800, color: C.hot }}>K3 safe gate：ℓ = −5 是配置常量</div>
+        <div style={{ fontSize: 21, fontWeight: 800, color: C.hot }}>
+          K3 safe gate：<IM tex="\ell=-5" size={21} color={C.hot} /> 是配置常量
+        </div>
         <div style={{ marginTop: 10 }}>
-          <Tex tex="g_s^{\mathrm{K3}}=\ell\,\sigma\!\big(\exp(A_{\log})(a_s+d)\big),\ \ell=-5" size={23} color={C.fg} />
+          <Tex
+            tex={`\\textcolor{${C.decay}}{g_s^{\\mathrm{K3}}}=\\ell\\,\\sigma\\!\\big(\\exp(\\textcolor{${C.hot}}{A_{\\log}})(\\textcolor{${C.decay}}{a_s}+\\textcolor{${C.hot}}{d})\\big),\\ \\ell=-5`}
+            size={23}
+          />
         </div>
         <div style={{ marginTop: 12, fontSize: 17, color: C.muted, lineHeight: 1.7 }}>
           ℓ 不是训练参数；把 <IM tex="g_s" size={17} color={C.muted} /> 钳在 <IM tex="[-5,0)" size={17} color={C.muted} />，
@@ -1158,7 +1469,7 @@ const S4Mask: React.FC = () => {
       />
 
       <div style={{ position: "absolute", left: x0, top: y0 - 40, fontSize: 20, color: C.muted, fontFamily: C.mono }}>
-        一个 head 的 128 key channels（非连续选择）
+        一个 head 的 <IM tex="k=128" size={20} color={C.muted} /> key channels（非连续选择）
       </div>
       {Array.from({ length: N }).map((_, i) => {
         const keep = keepSet.has(i);
@@ -1231,7 +1542,9 @@ const S4Mask: React.FC = () => {
         start={170}
         lines={[
           "mask 离线 profiling 算一次，是二进制选择，不要求连续区间",
-          "正因为非连续，才需要按 (h,k) 单元 gather/scatter，而不是简单切片",
+          <>
+            正因为非连续，才需要按 <IM tex="(h,k)" size={22} /> 单元 gather/scatter，而不是简单切片
+          </>,
         ]}
       />
     </AbsoluteFill>
@@ -1550,7 +1863,7 @@ const S8Recap: React.FC = () => {
 // ---------------------------------------------------------------------------
 // 组合
 // ---------------------------------------------------------------------------
-const SCENES = [S1State, S2Decay, S3Horizon, S3bShape, S3cExample, S3dParams, S4Mask, S5Compact, S6Variants, S7Gain, S8Recap];
+const SCENES = [S1State, S2Decay, S2bUpdate, S3Horizon, S3bShape, S3cExample, S3dParams, S4Mask, S5Compact, S6Variants, S7Gain, S8Recap];
 
 const FadeIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
