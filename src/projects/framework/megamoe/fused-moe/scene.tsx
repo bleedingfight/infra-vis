@@ -47,10 +47,10 @@ const OUTPUT_X = 130;
 const OUTPUT_Y = 720;
 
 const EXPERT_X = 1230;
-const EXPERT_Y = 120;
-const EXPERT_W = 420;
-const EXPERT_H = 205;
-const EXPERT_GAP = 235;
+const EXPERT_Y = 250;
+const EXPERT_W = 360;
+const EXPERT_H = 150;
+const EXPERT_GAP = 180;
 
 const TOKEN_ROW = 1; // 高亮的 token：第 1 行（x[1]）
 const ACTIVE_EXPERTS = [0, 1, 3];
@@ -143,13 +143,14 @@ const Caption: React.FC<{
         style={{
           position: "absolute",
           bottom: 60,
-          width: "100%",
-          textAlign: "center",
+          left: 560,
+          width: 620,
+          textAlign: "left",
           opacity,
         }}
       >
-        <div style={{ fontSize: 32, color: FG, fontWeight: 600 }}>{text}</div>
-        {sub ? <div style={{ fontSize: 24, color: MUTED, marginTop: 6 }}>{sub}</div> : null}
+        <div style={{ fontSize: 30, color: FG, fontWeight: 600 }}>{text}</div>
+        {sub ? <div style={{ fontSize: 22, color: MUTED, marginTop: 6 }}>{sub}</div> : null}
       </div>
     </Sequence>
   );
@@ -166,7 +167,6 @@ const Matrix: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const appear = spring({ frame: frame - appearFrame, fps, config: { damping: 20 } });
-  const pulse = 0.5 + 0.5 * Math.sin(frame / 8);
   return (
     <div
       style={{
@@ -192,7 +192,7 @@ const Matrix: React.FC<{
                   opacity: visible ? 1 : 0.18,
                   outline: hl ? `2px solid ${color}` : "none",
                   outlineOffset: 3,
-                  boxShadow: hl ? `0 0 ${12 + 10 * pulse}px ${color}` : "none",
+                  boxShadow: hl ? `0 0 16px ${color}` : "none",
                   borderRadius: 6,
                 }}
               >
@@ -252,18 +252,18 @@ const ExpertCard: React.FC<{
         background: THEME.mantle,
         border: `2px solid ${color}`,
         boxShadow: active ? `0 0 24px ${color}55` : "none",
-        padding: "14px 18px",
+        padding: "8px 16px",
         opacity: Math.max(0, Math.min(1, appear)) * op,
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 28, fontWeight: 700, color: active ? color : MUTED }}>
+        <div style={{ fontSize: 24, fontWeight: 700, color: active ? color : MUTED }}>
           Expert {e}
         </div>
         {active && weight !== undefined ? (
           <div
             style={{
-              fontSize: 22,
+              fontSize: 18,
               color: BG,
               background: color,
               borderRadius: 8,
@@ -276,21 +276,21 @@ const ExpertCard: React.FC<{
         ) : null}
       </div>
       {active && showFusedPipeline ? (
-        <div style={{ marginTop: 10 }}>
+        <div style={{ marginTop: 4 }}>
           {stages.map((s) => {
             const start = acc;
             acc += s.w;
             const local = Math.max(0, Math.min(1, (pipelineProgress - start) / s.w));
             return (
-              <div key={s.name} style={{ marginTop: 5 }}>
-                <div style={{ fontSize: 17, color: MUTED, marginBottom: 2 }}>{s.name}</div>
-                <div style={{ height: 8, background: THEME.track, borderRadius: 4 }}>
+              <div key={s.name} style={{ marginTop: 3 }}>
+                <div style={{ fontSize: 14, color: MUTED, marginBottom: 1 }}>{s.name}</div>
+                <div style={{ height: 6, background: THEME.track, borderRadius: 3 }}>
                   <div
                     style={{
                       width: `${local * 100}%`,
                       height: "100%",
                       background: color,
-                      borderRadius: 4,
+                      borderRadius: 3,
                     }}
                   />
                 </div>
@@ -298,23 +298,23 @@ const ExpertCard: React.FC<{
             );
           })}
           {showOutput ? (
-            <div style={{ marginTop: 6 }}>
+            <div style={{ marginTop: 4 }}>
               <Latex
                 tex={`\\Rightarrow\\ \\mathrm{out} = \\mathrm{Expert}_{${e}}(x_{${TOKEN_ROW}})`}
                 color={color}
-                fontSize={19}
+                fontSize={15}
               />
             </div>
           ) : null}
         </div>
       ) : null}
       {active && !showFusedPipeline && weight !== undefined ? (
-        <div style={{ fontSize: 22, color: MUTED, marginTop: 10 }}>
+        <div style={{ fontSize: 18, color: MUTED, marginTop: 6 }}>
           topk 选中 · weight = {weight}
         </div>
       ) : null}
       {!active ? (
-        <div style={{ fontSize: 22, color: MUTED, marginTop: 10 }}>未选中</div>
+        <div style={{ fontSize: 18, color: MUTED, marginTop: 6 }}>未选中</div>
       ) : null}
     </div>
   );
@@ -335,6 +335,9 @@ const FlyingRow: React.FC<{
     y: (from.y + to.y) / 2 - bend,
   };
   const p = quad(from, ctrl, to, t);
+  // 平滑淡入/淡出：避免标签和整行在飞行中突然出现/消失（闪烁）
+  const labelFade = Math.max(0, Math.min(1, (t - 0.5) / 0.15));
+  const rowFade = 1 - Math.max(0, (t - 0.78) / 0.22);
   return (
     <div
       style={{
@@ -342,7 +345,7 @@ const FlyingRow: React.FC<{
         left: p.x,
         top: p.y,
         transform: `translate(-50%, -50%) scale(${scale})`,
-        opacity,
+        opacity: opacity * rowFade,
       }}
     >
       <div style={{ display: "flex", gap: 3 }}>
@@ -368,6 +371,7 @@ const FlyingRow: React.FC<{
             marginTop: 4,
             textShadow: THEME.textShadow,
             whiteSpace: "nowrap",
+            opacity: labelFade,
           }}
         >
           {label}
@@ -473,6 +477,37 @@ const ArrowedCurves: React.FC<{
   </svg>
 );
 
+const KernelFrame: React.FC<{ opacity: number }> = ({ opacity }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: EXPERT_X - 30,
+      top: EXPERT_Y - 74,
+      width: EXPERT_W + 60,
+      height: 3 * EXPERT_GAP + EXPERT_H + 118,
+      border: `3px dashed ${FG}`,
+      borderRadius: 18,
+      opacity: opacity * 0.9,
+      pointerEvents: "none",
+    }}
+  >
+    <div
+      style={{
+        position: "absolute",
+        bottom: 6,
+        left: 0,
+        width: "100%",
+        textAlign: "center",
+        fontSize: 15,
+        color: MUTED,
+        whiteSpace: "nowrap",
+      }}
+    >
+      fused_moe · 单个持久 kernel · 中间激活不写回 HBM
+    </div>
+  </div>
+);
+
 const StageBadge: React.FC<{
   x: number;
   y: number;
@@ -510,16 +545,16 @@ const StageBadge: React.FC<{
 );
 
 const Equation: React.FC<{ opacity: number }> = ({ opacity }) => (
-  <div style={{ position: "absolute", left: 130, top: 970, opacity }}>
+  <div style={{ position: "absolute", left: 90, top: 990, opacity }}>
     <Latex
       tex={`y_{1} = 0.5\\,E_{0}(x_{1}) + 0.3\\,E_{1}(x_{1}) + 0.2\\,E_{3}(x_{1})`}
-      fontSize={34}
+      fontSize={30}
     />
     <div style={{ marginTop: 10 }}>
       <Latex
         tex={`\\text{一般形式：}\\quad y_{t} = \\sum_{i \\in \\mathcal{E}_{t}} w_{t,i} \\cdot \\mathrm{Expert}_{i}(x_{t})`}
         color={MUTED}
-        fontSize={26}
+        fontSize={22}
       />
     </div>
   </div>
@@ -675,7 +710,7 @@ const RouterScene: React.FC = () => {
 
 // ------------------------------------------------------------- main ----
 
-export const MegaMoE: React.FC = () => {
+export const FusedMoE: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -686,8 +721,8 @@ export const MegaMoE: React.FC = () => {
   const fCombine = frame - S5[0];
   const fEnd = frame - S6[0];
 
-  // S2: expert cards appear（appearFrame 必须是绝对帧号，router 场景中 spring(负帧)=0 → 卡片隐形）
-  const expertsAppear = S2[0];
+  // S3: expert cards appear（绝对帧号；S2 打分阶段不出现，避免压住打分条）
+  const expertsAppear = S3[0];
   const lineGrow = Math.max(0, Math.min(1, fRouter / 30));
 
   // S3: three copies fly to experts, staggered
@@ -714,8 +749,8 @@ export const MegaMoE: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: BG, fontFamily: THEME.fontFamily }}>
       <Title
-        text="MegaMoE：两个融合算子"
-        sub="① mega_moe_pre_dispatch（dispatch + 量化 + topk 索引）→ ② fp8_fp4_mega_moe（GEMM1 + swiglu + GEMM2 + combine）"
+        text="FusedMoE：两个融合算子"
+        sub="① pre_dispatch（dispatch + 量化 + topk 索引）→ ② fused_moe（GEMM1 + swiglu + GEMM2 + combine）"
       />
 
       {/* ---- S1+S2: 输入矩阵（Router 场景结束后才出现，两场景零重叠） ---- */}
@@ -753,6 +788,9 @@ export const MegaMoE: React.FC = () => {
         />
       ))}
 
+      {/* ---- S4 起算子② 的 kernel 边框：强调"全部专家计算在一个持久 kernel 内" ---- */}
+      {showFused ? <KernelFrame opacity={Math.min(1, fKernel / 20)} /> : null}
+
       {/* ---- S2: router 虚线（topk 索引关系；dispatch 开始后即淡出，由实线箭头接管） ---- */}
       {fRouter > 0 && fCombine < 0 ? (
         <Curves
@@ -777,7 +815,7 @@ export const MegaMoE: React.FC = () => {
           <StageBadge
             x={840}
             y={320}
-            label="① mega_moe_pre_dispatch"
+            label="① pre_dispatch"
             sub="算子①：token 副本 → 各专家（FP8 量化 + topk 索引）"
             color={TOKEN_COLOR}
             opacity={Math.max(0, Math.min(1, (fDispatch / 15) * Math.max(0, Math.min(1, 1 - (fCombine + 40) / 30))))}
@@ -818,8 +856,7 @@ export const MegaMoE: React.FC = () => {
                 bend={140}
                 t={t}
                 color={EXPERT_COLORS[e]}
-                label={t > 0.6 ? `x[${TOKEN_ROW}] 副本（FP8 + UE8M0 scale）` : undefined}
-                opacity={1 - t * 0.4}
+                label={`x[${TOKEN_ROW}] 副本（FP8 + UE8M0 scale）`}
               />
             );
           })
@@ -838,7 +875,7 @@ export const MegaMoE: React.FC = () => {
                 t={t}
                 color={EXPERT_COLORS[e]}
                 scale={0.5}
-                label={t > 0.5 ? `× ${WEIGHTS[i]}` : undefined}
+                label={`× ${WEIGHTS[i]}`}
               />
             );
           })
@@ -911,13 +948,13 @@ export const MegaMoE: React.FC = () => {
       <Caption
         from={S3[0]}
         durationInFrames={S4[0] - S3[0]}
-        text={<span>算子① <Latex tex={`\\texttt{mega\\_moe\\_pre\\_dispatch}`} fontSize={30} />：dispatch + FP8 量化 + <Latex tex={`\\mathrm{topk\\ idx}`} fontSize={30} /></span>}
+        text={<span>算子① <Latex tex={`\\texttt{pre\\_dispatch}`} fontSize={30} />：dispatch + FP8 量化 + <Latex tex={`\\mathrm{topk\\ idx}`} fontSize={30} /></span>}
         sub="token 留在原地不重排，只有 topk_idx 索引表 —— 专家“反向查表”来读"
       />
       <Caption
         from={S4[0]}
         durationInFrames={S5[0] - S4[0]}
-        text={<span>算子② <Latex tex={`\\texttt{fp8\\_fp4\\_mega\\_moe}`} fontSize={30} />：GEMM1 → swiglu → GEMM2 → combine 全融合</span>}
+        text={<span>算子② <Latex tex={`\\texttt{fused\\_moe}`} fontSize={30} />：GEMM1 → swiglu → GEMM2 → combine 全融合</span>}
         sub="激活结果不写回 HBM，中间留在片上；无 expert 分桶、无中间 kernel"
       />
       <Caption
@@ -929,7 +966,7 @@ export const MegaMoE: React.FC = () => {
       <Caption
         from={S6[0]}
         durationInFrames={960 - S6[0]}
-        text="整个 MoE 层只剩 3 个 kernel：topk → pre_dispatch → mega_moe"
+        text="整个 MoE 层只剩 3 个 kernel：topk → pre_dispatch → fused_moe"
         sub="其它 token 同样并行处理；输出仍是 n 行 × hidden，与输入同形"
       />
     </AbsoluteFill>

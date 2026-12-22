@@ -1,9 +1,9 @@
 import type { AnimationDef } from "../../../../lib/def";
-import { MegaMoE } from "./scene";
+import { FusedMoE } from "./scene";
 
 const def: AnimationDef = {
-  id: "MegaMoE",
-  component: MegaMoE,
+  id: "FusedMoE",
+  component: FusedMoE,
   durationInFrames: 960,
   fps: 30,
   width: 1920,
