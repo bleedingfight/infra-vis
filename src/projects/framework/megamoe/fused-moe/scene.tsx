@@ -721,8 +721,8 @@ export const FusedMoE: React.FC = () => {
   const fCombine = frame - S5[0];
   const fEnd = frame - S6[0];
 
-  // S3: expert cards appear（绝对帧号；S2 打分阶段不出现，避免压住打分条）
-  const expertsAppear = S3[0];
+  // S2: expert cards appear（与虚线同帧：虚线表示 token→专家的 topk 索引关系，需要卡片在场）
+  const expertsAppear = S2[0];
   const lineGrow = Math.max(0, Math.min(1, fRouter / 30));
 
   // S3: three copies fly to experts, staggered
