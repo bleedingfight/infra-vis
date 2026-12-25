@@ -49,7 +49,7 @@ const OUTPUT_Y = 720;
 const EXPERT_X = 1230;
 const EXPERT_Y = 250;
 const EXPERT_W = 360;
-const EXPERT_H = 150;
+const EXPERT_H = 168;
 const EXPERT_GAP = 180;
 
 const TOKEN_ROW = 1; // 高亮的 token：第 1 行（x[1]）
@@ -298,11 +298,11 @@ const ExpertCard: React.FC<{
             );
           })}
           {showOutput ? (
-            <div style={{ marginTop: 4 }}>
+            <div style={{ marginTop: 2 }}>
               <Latex
                 tex={`\\Rightarrow\\ \\mathrm{out} = \\mathrm{Expert}_{${e}}(x_{${TOKEN_ROW}})`}
                 color={color}
-                fontSize={15}
+                fontSize={14}
               />
             </div>
           ) : null}
